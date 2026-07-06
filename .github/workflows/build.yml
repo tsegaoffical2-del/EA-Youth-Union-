@@ -32,8 +32,8 @@ jobs:
         run: |
           cd app_workspace
           PROJECT_PATH=$(dirname $(find . -name "config.xml" | head -n 1))
-          cd $PROJECT_PATH
-          npm install
+          cd "$PROJECT_PATH"
+          if [ -f "package.json" ]; then npm install; fi
           cordova platform add android
           cordova build android
           
