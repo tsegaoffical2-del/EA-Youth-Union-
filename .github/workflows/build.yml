@@ -1,0 +1,44 @@
+name: Build Android App
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Unzip Project
+        run: |
+          mkdir app_workspace
+          unzip *.zip -d app_workspace
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Build App
+        run: |
+          cd app_workspace
+          PROJECT_PATH=$(dirname $(find . -name "config.xml" | head -n 1))
+          cd $PROJECT_PATH
+          npm install
+          cordova platform add android
+          cordova build android
+          
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EA-Youth-Union-APK
+          path: app_workspace/**/*.apk
